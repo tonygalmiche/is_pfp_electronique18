@@ -1,5 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
+
+    <!-- sale.order -->
+    <record id="is_devis_technique_seq" model="ir.sequence">
+        <field name="name">Devis technique</field>
+        <field name="code">devis.technique</field>
+        <field name="prefix">DT</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
     <record id="is_view_order_form" model="ir.ui.view">
         <field name="name">is_view_order_form</field>
         <field name="model">sale.order</field>
@@ -15,6 +24,65 @@
                         white-space: nowrap;
                     }
                 </style>
+            </xpath>
+            <button name="payment_action_capture" position="before">
+                <button name="vers_devis_technique_finalise" type="object"  string="vers 'Devis technique finalisé'" class="oe_highlight" invisible="state!='devis_technique'"/>
+                <!-- <button name="vers_devis_a_finaliser"        type="object"  string="vers 'Devis à finaliser'"        class="oe_highlight" invisible="state!='devis_technique_finalise'"/> -->
+                <button name="vers_devis_finalise"           type="object"  string="vers 'Devis finalisé'"           class="oe_highlight" invisible="state!='devis_a_finaliser'"/>
+            </button>
+            <field name="state" position="replace">
+                <field name="state" widget="statusbar" statusbar_visible="devis_technique,devis_technique_finalise" invisible="state not in ['devis_technique','devis_technique_finalise']"/>
+                <field name="state" widget="statusbar" statusbar_visible="devis_a_finaliser,draft,send,sale"        invisible="state in ['devis_technique','devis_technique_finalise']"/>
+            </field>
+            <field name="payment_term_id" position="after">
+                <field name="is_devis_technique_id" invisible="is_devis_technique_id==False"/>
+            </field>
+
+            <group name="order_details" position="attributes">
+                <attribute name="invisible">state in ['devis_technique','devis_technique_finalise']</attribute>
+            </group>
+            <page name="other_information" position="attributes">
+                <attribute name="invisible">state in ['devis_technique','devis_technique_finalise']</attribute>
+            </page>
+            <page name="customer_signature" position="attributes">
+                <attribute name="invisible">state in ['devis_technique','devis_technique_finalise']</attribute>
+            </page>
+            <group name="note_group" position="attributes">
+                <attribute name="invisible">state in ['devis_technique','devis_technique_finalise']</attribute>
+            </group>
+
+             <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="attributes">
+                <attribute name="column_invisible">parent.state in ['devis_technique','devis_technique_finalise']</attribute>
+            </xpath>
+             <xpath expr="//field[@name='order_line']/list/field[@name='tax_id']" position="attributes">
+                <attribute name="column_invisible">parent.state in ['devis_technique','devis_technique_finalise']</attribute>
+            </xpath>
+             <xpath expr="//field[@name='order_line']/list/field[@name='price_subtotal']" position="attributes">
+                <attribute name="column_invisible">parent.state in ['devis_technique','devis_technique_finalise']</attribute>
+            </xpath>
+             <xpath expr="//field[@name='order_line']/list/field[@name='product_template_id']" position="attributes">
+                <attribute name="readonly">parent.state=='devis_technique_finalise'</attribute>
+            </xpath>
+             <xpath expr="//field[@name='order_line']/list/field[@name='name']" position="attributes">
+                <attribute name="readonly">parent.state=='devis_technique_finalise'</attribute>
+            </xpath>
+             <xpath expr="//field[@name='order_line']/list/field[@name='product_uom_qty']" position="attributes">
+                <attribute name="readonly">parent.state=='devis_technique_finalise'</attribute>
+            </xpath>
+            <button name="action_preview_sale_order" position="attributes">
+                <attribute name="invisible">state in ['devis_technique','devis_technique_finalise']</attribute>
+            </button>
+            <xpath expr="//group[@name='partner_details']/field[@name='partner_id']" position="attributes">
+                <attribute name="invisible">state in ['devis_technique','devis_technique_finalise']</attribute>
+            </xpath>
+            <xpath expr="//group[@name='partner_details']/field[@name='partner_invoice_id']" position="attributes">
+                <attribute name="invisible">state in ['devis_technique','devis_technique_finalise']</attribute>
+            </xpath>
+            <xpath expr="//group[@name='partner_details']/field[@name='partner_shipping_id']" position="attributes">
+                <attribute name="invisible">state in ['devis_technique','devis_technique_finalise']</attribute>
+            </xpath>
+            <xpath expr="//group[@name='partner_details']/field[@name='partner_id']" position="before">
+                <field name="is_numero_dossier" required="state=='devis_technique'"/>
             </xpath>
             <field name="client_order_ref" position="replace"/>
             <field name="payment_term_id" position="after">
@@ -36,6 +104,10 @@
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_order_tree" />
         <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="is_numero_dossier" optional="show"/>
+                <field name="is_devis_technique_id" optional="show"/>
+            </field>
             <field name="amount_total" position="replace">
                 <field name="amount_untaxed" string="Total HT" sum="Total" widget="monetary"/>
             </field>
@@ -46,9 +118,101 @@
         <field name="model">sale.order</field>
         <field name="inherit_id" ref="sale.view_quotation_tree" />
         <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="is_numero_dossier" optional="show"/>
+                <field name="is_devis_technique_id" optional="show"/>
+            </field>
             <field name="amount_total" position="replace">
                 <field name="amount_untaxed" string="Total HT" sum="Total" widget="monetary"/>
             </field>
         </field>
     </record>
+
+    <record id="is_view_sales_order_filter" model="ir.ui.view">
+        <field name="name">is_view_sales_order_filter</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter" />
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="is_numero_dossier"/>
+                <field name="is_devis_technique_id"/>
+            </field>
+        </field>
+    </record>
+
+    
+    <!-- Devis technique -->
+    <record id="is_devis_technique_list_view" model="ir.ui.view">
+        <field name="name">is_devis_technique_list_view</field>
+        <field name="model">sale.order</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="message_needaction" column_invisible="True"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="name" string="Devis" readonly="1" decoration-bf="1"/>
+                <field name="is_numero_dossier" optional="show"/>
+                <field name="date_order" optional="show" string="Date devis"/>
+                <field name="activity_ids" widget="list_activity" optional="show"/>
+                <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color'}" optional="hide"/>
+                <field name="create_date"               optional="show" string="Créé le"/>
+                <field name="create_uid"                optional="show" string="Créé par"/>
+                <field name="write_date"                optional="show" string="Modifié le"/>
+                <field name="write_uid"                 optional="show" string="Modifié par"/>
+                <field name="state" decoration-success="state == 'devis_technique_finalise'" widget="badge" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="is_devis_technique_action" model="ir.actions.act_window">
+        <field name="name">Devis technique</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state','=','devis_technique')]</field>
+        <field name="context">{'default_partner_id': 1}</field>
+        <field name="view_id" ref="is_devis_technique_list_view"/>
+    </record>
+    <record id="is_devis_technique_finalise_action" model="ir.actions.act_window">
+        <field name="name">Devis technique finalisé</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state','=','devis_technique_finalise')]</field>
+        <field name="context">{'default_partner_id': 1}</field>
+        <field name="view_id" ref="is_devis_technique_list_view"/>
+    </record>
+
+
+    <!-- Ventes / Commandes -->
+    <!-- Limiter l'accès au menu 'Ventes' -->
+    <menuitem id="sale.sale_menu_root" groups="sales_team.group_sale_manager"/>
+    <record id="is_devis_a_finaliser_action" model="ir.actions.act_window">
+        <field name="name">Devis à finaliser</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state','=','devis_a_finaliser')]</field>
+        <field name="context">{'default_state': 'devis_a_finaliser'}</field>
+        <!-- <field name="view_id" ref="is_devis_technique_list_view"/> -->
+    </record>
+    <record id="sale.action_quotations_with_onboarding" model="ir.actions.act_window">
+        <field name="name">Devis finalisés</field>
+        <field name="domain">[('state','in',['draft','sent'])]</field>
+        <field name="context">{'default_state': 'draft'}</field>
+    </record>
+    <record id="sale.action_orders" model="ir.actions.act_window">
+        <field name="name">Commandes</field>
+        <field name="domain">[('state','=','sale')]</field>
+        <field name="context">{'default_state': 'draft'}</field>
+    </record>
+    <record id="is_devis_annule_action" model="ir.actions.act_window">
+        <field name="name">Devis annulés</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state','=','cancel')]</field>
+        <field name="context">{'default_state': 'draft'}</field>
+        <!-- <field name="view_id" ref="is_devis_technique_list_view"/> -->
+    </record>
+
+
+
+
+
+
 </odoo>

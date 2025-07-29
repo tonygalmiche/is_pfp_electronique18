@@ -3,6 +3,70 @@
     <data>
 
 
+        <!-- Devis technique -->
+        <record id="is_devis_technique_top_menu" model="ir.ui.menu" >
+            <field name="name">Devis technique</field>
+            <field name="sequence">1</field>
+            <field name="groups_id" eval="[(6,0,[
+                ref('base.group_user'),
+            ])]"/>
+        </record>
+        <record id="is_devis_technique_menu" model="ir.ui.menu" >
+            <field name="name">Devis technique</field>
+            <field name="sequence">10</field>
+            <field name="parent_id" eval="ref('is_devis_technique_top_menu')"/>
+            <field name="action"    ref="is_devis_technique_action"/>
+            <field name="groups_id" eval="[(6,0,[
+                ref('base.group_user'),
+            ])]"/>
+        </record>
+        <record id="is_devis_technique_finalise_menu" model="ir.ui.menu" >
+            <field name="name">Devis technique finalisé</field>
+            <field name="sequence">20</field>
+            <field name="parent_id" eval="ref('is_devis_technique_top_menu')"/>
+            <field name="action"    ref="is_devis_technique_finalise_action"/>
+            <field name="groups_id" eval="[(6,0,[
+                ref('base.group_user'),
+            ])]"/>
+        </record>
+
+
+        <!-- Ventes / Commandes -->
+
+        <record id="is_devis_a_finaliser_menu" model="ir.ui.menu" >
+            <field name="name">Devis à finaliser</field>
+            <field name="sequence">1</field>
+            <field name="parent_id" eval="ref('sale.sale_order_menu')"/>
+            <field name="action"    ref="is_devis_a_finaliser_action"/>
+            <field name="groups_id" eval="[(6,0,[
+                ref('base.group_user'),
+            ])]"/>
+        </record>
+
+        <!-- Remplacer le menu 'Ventes Commandes / Devis' -->
+        <menuitem id="sale.menu_sale_quotations" parent="base.menu_custom"/>
+        <record id="is_devis_finalise_menu" model="ir.ui.menu" >
+            <field name="name">Devis finalisés</field>
+            <field name="sequence">10</field>
+            <field name="parent_id" eval="ref('sale.sale_order_menu')"/>
+            <field name="action"    ref="sale.action_quotations_with_onboarding"/>
+            <field name="groups_id" eval="[(6,0,[
+                ref('base.group_user'),
+            ])]"/>
+        </record>
+          <record id="is_devis_annule_menu" model="ir.ui.menu" >
+            <field name="name">Devis annulés</field>
+            <field name="sequence">11</field>
+            <field name="parent_id" eval="ref('sale.sale_order_menu')"/>
+            <field name="action"    ref="is_devis_annule_action"/>
+            <field name="groups_id" eval="[(6,0,[
+                ref('base.group_user'),
+            ])]"/>
+        </record>
+
+
+
+
         <menuitem
             name="Indicateurs"
             id="is_sales_indicateurs_menu" 
@@ -94,5 +158,9 @@
        <menuitem id="spreadsheet_dashboard.spreadsheet_dashboard_menu_root" parent="base.menu_custom"/>
        <menuitem id="mail.menu_root_discuss" parent="base.menu_custom"/>
        <menuitem id="utm.menu_link_tracker_root" parent="base.menu_custom"/>
+
+<!-- sale.menu_sale_order -->
+<!-- sale.menu_sale_quotations -->
+
     </data>
 </odoo>

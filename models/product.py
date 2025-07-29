@@ -51,7 +51,7 @@ class ProductTemplate(models.Model):
     is_lien_documentation   = fields.Char('Lien documentation')
     is_stock_mini           = fields.Integer('Stock mini')
     is_lot_reappro          = fields.Integer('Lot de réappro')
-    is_type_article_id      = fields.Many2one('is.type.article', "Type d'article")
+    is_type_article_id      = fields.Many2one('is.type.article', "Catégorie article")
     is_famille_id           = fields.Many2one('is.famille', 'Famille')
     is_sous_famille1_id     = fields.Many2one('is.sous.famille1', 'Sous-famille 1')
     is_sous_famille2_id     = fields.Many2one('is.sous.famille2', 'Sous-famille 2')
